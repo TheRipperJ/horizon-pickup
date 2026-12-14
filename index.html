@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2f0ec">
+  <meta name="color-scheme" content="light">
+  <title>Warehouse pickup · Horizon Exteriors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <style>
+  :root {
+    color-scheme: light;
+    --bg: #f2f0ec;
+    --sunk: #e9e6e0;
+    --surface: #ffffff;
+    --ink: #1d1b18;
+    --ink-2: #57534c;
+    --ink-3: #85807a;
+    --line: rgba(29, 27, 24, 0.09);
+    --line-2: rgba(29, 27, 24, 0.18);
+    --accent: #1f3a5c;
+    --accent-hover: #182f4b;
+    --accent-soft: rgba(31, 58, 92, 0.08);
+    --danger: #9b2c22;
+    --danger-soft: #f7e7e4;
+    --ok: #2f6b45;
+    --ok-soft: #e6f0e9;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --r-control: 10px;
+    --r-card: 14px;
+    --ease: ease;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); overflow-x: hidden; }
+  body.has-bar .page { padding-bottom: 120px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  p, h1, h2, h3 { margin: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 14px; }
+  .icon { width: 18px; height: 18px; flex: none; }
+
+  .top-inner { max-width: 560px; margin: 0 auto; padding: 24px 16px 16px; }
+  .brand { color: var(--ink-3); font-size: 14px; }
+  .title { margin-top: 4px; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+  .banner { max-width: 560px; margin: 0 auto 8px; padding: 0 16px; color: var(--ink-2); font-size: 14px; }
+  .banner.is-warn { color: var(--danger); }
+  .page { max-width: 560px; margin: 0 auto; padding: 0 12px 32px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); margin-bottom: 12px; }
+  .block { padding: 16px; }
+  .block + .block { border-top: 1px solid var(--line); }
+  .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .step-title { font-size: 16px; font-weight: 500; }
+  .step-note { color: var(--ink-3); font-size: 14px; }
+  .change { border: 0; background: none; color: var(--accent); font-weight: 500; padding: 8px 12px; margin: -8px -12px -8px 0; min-height: 40px; }
+
+  .big-choices { display: grid; gap: 12px; }
+  .big {
+    display: flex; align-items: center; gap: 16px; width: 100%; min-height: 88px; padding: 16px;
+    border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); text-align: left;
+  }
+  .big .icon { width: 28px; height: 28px; color: var(--accent); stroke-width: 1.5; }
+  .big-copy { display: grid; gap: 2px; }
+  .big-title { font-size: 18px; font-weight: 500; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--surface); color: var(--ink); font-size: 16px;
+  }
+  .chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .control {
+    width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--line-2); border-radius: var(--r-control);
+    background: var(--surface); font-size: 16px; transition: border-color 150ms var(--ease);
+  }
+  .control::placeholder { color: var(--ink-3); }
+  .control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .control.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  textarea.control { min-height: 72px; resize: vertical; }
+  .field { display: block; margin-top: 12px; }
+  .field-label { display: block; margin-bottom: 4px; color: var(--ink-2); font-size: 14px; }
+
+  .jobs { display: grid; gap: 8px; }
+  .job {
+    display: grid; gap: 4px; width: 100%; padding: 12px 16px; border: 1px solid var(--line-2);
+    border-radius: var(--r-control); background: var(--surface); text-align: left;
+  }
+  .job.is-on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .job-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .job-name { font-weight: 500; overflow-wrap: break-word; min-width: 0; }
+  .job-meta { color: var(--ink-3); font-size: 14px; flex: none; }
+  .job-lines { color: var(--ink-2); font-size: 14px; }
+  .job-none { padding: 12px 16px; border: 1px dashed var(--line-2); border-radius: var(--r-control); color: var(--ink-2); }
+  .other-job { border-style: dashed; color: var(--accent); font-weight: 500; }
+
+  .count-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .count-row:first-child { border-top: 0; padding-top: 0; }
+  .count-copy { min-width: 0; display: grid; gap: 2px; }
+  .count-name { font-weight: 500; overflow-wrap: break-word; }
+  .count-meta { color: var(--ink-3); font-size: 13px; }
+  .count-meta.is-off { color: var(--danger); }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .step {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink-2);
+  }
+  .step-input { width: 64px; min-height: 44px; padding: 8px 4px; text-align: center; font-size: 18px; }
+  .walk-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-top: 12px; }
+  .walk-line select { appearance: none; -webkit-appearance: none; }
+  .add-line { margin-top: 12px; border: 0; background: none; color: var(--accent); font-weight: 500; padding: 8px 0; }
+
+  .photo-box {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 160px; padding: 16px; border: 1px dashed var(--line-2); border-radius: var(--r-card);
+    background: var(--bg); color: var(--ink-2); text-align: center; overflow: hidden;
+  }
+  .photo-box .icon { width: 28px; height: 28px; color: var(--accent); }
+  .photo-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-box img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
+  .photo-box.has-photo { padding: 8px; border-style: solid; background: var(--surface); }
+  .photo-box.is-invalid { border-color: var(--danger); }
+
+  .sig-wrap { position: relative; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+  .sig-wrap.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  .sig-canvas { display: block; width: 100%; height: 180px; touch-action: none; cursor: crosshair; }
+  .sig-line { position: absolute; left: 16px; right: 16px; bottom: 40px; border-bottom: 1px solid var(--line-2); pointer-events: none; }
+  .sig-hint { position: absolute; left: 16px; bottom: 12px; color: var(--ink-3); font-size: 13px; pointer-events: none; }
+  .sig-clear { position: absolute; right: 8px; top: 8px; border: 0; background: var(--bg); border-radius: 8px; padding: 6px 10px; color: var(--ink-2); font-size: 14px; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface);
+    border-top: 1px solid var(--line-2); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .bar-inner { max-width: 528px; margin: 0 auto; }
+  .alert { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+  .alert:empty { display: none; }
+  .primary {
+    width: 100%; min-height: 52px; padding: 12px 20px; border: 0; border-radius: var(--r-control);
+    background: var(--accent); color: #fff; font-weight: 500; font-size: 17px;
+    transition: background-color 150ms var(--ease), transform 160ms var(--ease-out);
+  }
+  .primary:disabled { opacity: 0.6; cursor: progress; }
+
+  .done { padding: 24px 16px; text-align: left; }
+  .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); margin-bottom: 12px; }
+  .done-mark .icon { width: 26px; height: 26px; stroke-width: 2; }
+  .done-title { font-size: 22px; font-weight: 500; line-height: 1.3; }
+  .done-list { margin: 12px 0; padding: 0; list-style: none; }
+  .done-list li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+
+  .big, .chip, .job, .step, .change, .sig-clear, .add-line {
+    transition-property: background-color, border-color, color, box-shadow, transform;
+    transition-duration: 150ms, 150ms, 150ms, 150ms, 160ms;
+    transition-timing-function: var(--ease), var(--ease), var(--ease), var(--ease), var(--ease-out);
+  }
+  .big:active, .chip:active, .job:active, .step:active, .primary:active:not(:disabled) { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .big:hover, .job:hover { border-color: var(--ink-3); }
+    .chip:hover:not(.is-on) { border-color: var(--ink-3); }
+    .step:hover { background: var(--bg); }
+    .primary:hover:not(:disabled) { background: var(--accent-hover); }
+  }
+  .reveal { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); @starting-style { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-property: opacity, background-color, border-color, color !important; transform: none !important; }
+  }
+</style>
+
+</head>
+<body>
+  <div id="app"></div>
+  <script>window.PICKUP_API = "https://script.google.com/macros/s/AKfycbw-7eY04Kb7miROsHmeKfUhgeJfFY-In1_1zT-iLz618iP4TdtWPfh2F6OrLXWYeo8W/exec";</script>
+  <script>
+(function () {
+  var API = window.PICKUP_API || '';
+  var B = window.PICKUP || {};
+  var S;
+  var sig = { canvas: null, ctx: null, drawing: false, dirty: false };
+
+  function fresh(keep) {
+    S = {
+      type: keep && keep.type || '',
+      person: keep && keep.person || '',
+      company: keep && keep.company || '',
+      otherPerson: false,
+      job: '',
+      qty: {},
+      walkLabel: '',
+      walkLines: [{ colour: '', qty: '' }],
+      photo: '',
+      email: keep && keep.email || '',
+      note: '',
+      submitting: false,
+      done: null
+    };
+  }
+
+  function boot() {
+    fresh(remembered());
+    var app = document.getElementById('app');
+    app.addEventListener('click', onClick);
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onChange);
+    if (API && !window.PICKUP) loadList(render);
+    else render();
+  }
+
+  // Off-Google page: fetch the ready list from the Apps Script backend.
+  function loadList(done) {
+    var app = document.getElementById('app');
+    app.textContent = '';
+    app.appendChild(header());
+    app.appendChild(el('p', { class: 'banner', text: 'Loading jobs…' }));
+    fetch(API + '?api=list', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { B = d || {}; done(); })
+      .catch(function () {
+        B = { installers: B.installers || [], companies: B.companies || [], jobs: [], walkColours: B.walkColours || [], error: 'Couldn’t load the job list. Check your signal and reload the page.' };
+        done();
+      });
+  }
+
+  function remembered() {
+    try { return JSON.parse(localStorage.getItem('horizon-pickup-me') || 'null'); } catch (e) { return null; }
+  }
+  function remember() {
+    try { localStorage.setItem('horizon-pickup-me', JSON.stringify({ type: S.type, person: S.type === 'installer' ? S.person : '', company: S.company, email: S.email })); } catch (e) {}
+  }
+
+  // ---------- data helpers ----------
+  function jobsFor() {
+    return (B.jobs || []).filter(function (j) {
+      if (j.type !== S.type) return false;
+      if (S.type === 'buyer' && S.company) return j.company.toLowerCase() === S.company.toLowerCase();
+      return true;
+    });
+  }
+  function jobByToken(t) {
+    var hit = null;
+    (B.jobs || []).forEach(function (j) { if (j.token === t) hit = j; });
+    return hit;
+  }
+  function canCount() { return !!S.type && !!(S.type === 'installer' ? S.person : S.company) && !!S.job; }
+
+  // ---------- events ----------
+  function onClick(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    e.preventDefault();
+    var act = b.getAttribute('data-act');
+    var val = b.getAttribute('data-val');
+    if (act === 'type') { if (S.type !== val) S.person = ''; S.type = val; S.job = ''; S.qty = {}; S.otherPerson = false; if (val === 'installer') S.company = ''; render(); scrollTo('step-name'); }
+    else if (act === 'reset-type') { S.type = ''; S.job = ''; S.qty = {}; render(); }
+    else if (act === 'person') { S.person = val; S.otherPerson = false; render(); scrollTo('step-job'); }
+    else if (act === 'person-other') { S.otherPerson = true; S.person = ''; render(); focus('person-other'); }
+    else if (act === 'company') { S.company = val; S.job = ''; S.qty = {}; render(); scrollTo('step-job'); }
+    else if (act === 'job') {
+      S.job = val;
+      S.qty = {};
+      var j = jobByToken(val);
+      if (j) j.lines.forEach(function (l) { S.qty[l.token] = String(l.remaining); });
+      render();
+      scrollTo('step-count');
+    }
+    else if (act === 'walk') { S.job = 'walk'; render(); scrollTo('step-count'); focus('walk-label'); }
+    else if (act === 'step') {
+      var cur = parseInt(S.qty[val] || '0', 10) || 0;
+      var next = Math.max(0, Math.min(999, cur + Number(b.getAttribute('data-delta'))));
+      S.qty[val] = String(next);
+      var inp = document.querySelector('[data-qty="' + val + '"]');
+      if (inp) inp.value = S.qty[val];
+      paintCountMeta();
+      clearAlert();
+    }
+    else if (act === 'walk-step') {
+      var i = Number(val);
+      var w = S.walkLines[i];
+      var n = Math.max(0, Math.min(999, (parseInt(w.qty || '0', 10) || 0) + Number(b.getAttribute('data-delta'))));
+      w.qty = n ? String(n) : '';
+      var wi = document.querySelector('[data-walk-qty="' + i + '"]');
+      if (wi) wi.value = w.qty;
+    }
+    else if (act === 'walk-add') { S.walkLines.push({ colour: '', qty: '' }); render(); }
+    else if (act === 'sig-clear') { clearSig(); }
+    else if (act === 'photo-clear') { S.photo = ''; render(); }
+    else if (act === 'submit') submit();
+    else if (act === 'again') { var keep = { type: S.type, person: S.person, company: S.company, email: S.email }; fresh(keep); window.scrollTo(0, 0); if (API) loadList(render); else render(); }
+  }
+
+  function onInput(e) {
+    var t = e.target;
+    t.classList.remove('is-invalid');
+    clearAlert();
+    if (t.id === 'person-other') S.person = t.value;
+    else if (t.id === 'buyer-name') S.person = t.value;
+    else if (t.id === 'buyer-email') S.email = t.value;
+    else if (t.id === 'note') S.note = t.value;
+    else if (t.id === 'walk-label') S.walkLabel = t.value;
+    else if (t.hasAttribute('data-qty')) { S.qty[t.getAttribute('data-qty')] = t.value.replace(/[^\d]/g, ''); paintCountMeta(); }
+    else if (t.hasAttribute('data-walk-qty')) S.walkLines[Number(t.getAttribute('data-walk-qty'))].qty = t.value.replace(/[^\d]/g, '');
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (t.id === 'person-other' && S.person.trim()) render();
+    if (t.hasAttribute('data-walk-colour')) S.walkLines[Number(t.getAttribute('data-walk-colour'))].colour = t.value;
+    if (t.id === 'photo-input' && t.files && t.files[0]) shrinkPhoto(t.files[0]);
+  }
+
+  // ---------- render ----------
+  function render() {
+    if (sig.canvas && sig.dirty && document.body.contains(sig.canvas)) S.sigData = sigPng();
+    var app = document.getElementById('app');
+    app.textContent = '';
+    document.body.classList.toggle('has-bar', !S.done && canCount());
+    app.appendChild(header());
+    if (B.testMode) app.appendChild(el('p', { class: 'banner', text: 'Test mode. Receipts go to Horizon, not to customers' }));
+    if (B.preview) app.appendChild(el('p', { class: 'banner', text: 'Preview. Nothing is saved' }));
+    if (B.error) app.appendChild(el('p', { class: 'banner is-warn', text: B.error }));
+    var page = el('main', { class: 'page' });
+    if (S.done) { page.appendChild(doneView()); app.appendChild(page); return; }
+    page.appendChild(whoStep());
+    if (S.type) page.appendChild(nameStep());
+    if (S.type && (S.type === 'installer' ? S.person.trim() && !S.otherPerson || (S.otherPerson && S.person.trim()) : S.company)) page.appendChild(jobStep());
+    if (canCount()) {
+      page.appendChild(countStep());
+      page.appendChild(proofStep());
+    }
+    app.appendChild(page);
+    if (canCount()) app.appendChild(bar());
+    if (canCount() && S.type === 'buyer') setupSig();
+    paintCountMeta();
+  }
+
+  function header() {
+    var h = el('header', { class: 'top' });
+    var i = el('div', { class: 'top-inner' });
+    i.appendChild(el('p', { class: 'brand', text: 'Horizon Exteriors' }));
+    i.appendChild(el('h1', { class: 'title', text: 'Warehouse pickup' }));
+    h.appendChild(i);
+    return h;
+  }
+
+  function stepHead(title, note, changeAct) {
+    var h = el('div', { class: 'step-head' });
+    h.appendChild(el('h2', { class: 'step-title', text: title }));
+    if (changeAct) h.appendChild(el('button', { type: 'button', class: 'change', 'data-act': changeAct, text: 'Change' }));
+    else if (note) h.appendChild(el('span', { class: 'step-note', text: note }));
+    return h;
+  }
+
+  function whoStep() {
+    var p = el('section', { class: 'panel' });
+    var b = el('div', { class: 'block' });
+    if (S.type) {
+      b.appendChild(stepHead(S.type === 'installer' ? 'Installer pickup' : 'Company order pickup', '', 'reset-type'));
+      b.lastChild.style.marginBottom = '0';
+      p.appendChild(b);
+      return p;
+    }
+    b.appendChild(stepHead('Who is picking up?'));
+    var c = el('div', { class: 'big-choices' });
+    c.appendChild(bigChoice('installer', 'I’m an installer', 'Tracks for a Horizon job', truckIcon()));
+    c.appendChild(bigChoice('buyer', 'Picking up an order', 'Day 1, QPS, Empire and other companies', boxIcon()));
+    b.appendChild(c);
+    p.appendChild(b);
+    return p;
+  }
+
+  function bigChoice(val, title, sub, ic) {
+    return el('button', { type: 'button', class: 'big', 'data-act': 'type', 'data-val': val }, ic,
+      el('span', { class: 'big-copy' }, el('span', { class: 'big-title', text: title }), el('span', { class: 'muted small', text: sub })));
+  }
+
+  function nameStep() {
+    var p = el('section', { class: 'panel reveal', id: 'step-name' });
+    var b = el('div', { class: 'block' });
+    var chips = el('div', { class: 'chips' });
+    if (S.type === 'installer') {
+      b.appendChild(stepHead('Your name'));
+      (B.installers || []).forEach(function (n) {
+        chips.appendChild(el('button', { type: 'button', class: 'chip' + (S.person === n && !S.otherPerson ? ' is-on' : ''), 'data-act': 'person', 'data-val': n, text: n }));
+      });
+      chips.appendChild(el('button', { type: 'button', class: 'chip' + (S.otherPerson ? ' is-on' : ''), 'data-act': 'person-other', text: 'Someone else' }));
+      b.appendChild(chips);
+      if (S.otherPerson) {
+        b.appendChild(el('label', { class: 'field' }, el('span', { class: 'field-label', text: 'Your name' }),
+          el('input', { id: 'person-other', class: 'control', type: 'text', maxlength: '60', value: S.person, autocomplete: 'name', autocapitalize: 'words', enterkeyhint: 'done' })));
+      }
+    } else {
+      b.appendChild(stepHead('Your company'));
+      (B.companies || []).forEach(function (n) {
+        chips.appendChild(el('button', { type: 'button', class: 'chip' + (S.company === n ? ' is-on' : ''), 'data-act': 'company', 'data-val': n, text: n }));
+      });
+      b.appendChild(chips);
+    }
+    p.appendChild(b);
+    return p;
+  }
+
+  function jobStep() {
+    var p = el('section', { class: 'panel reveal', id: 'step-job' });
+    var b = el('div', { class: 'block' });
+    var list = jobsFor();
+    b.appendChild(stepHead(S.type === 'installer' ? 'Which job?' : 'Which order?', list.length ? list.length + ' ready' : ''));
+    var jobs = el('div', { class: 'jobs' });
+    if (!list.length) jobs.appendChild(el('p', { class: 'job-none', text: S.type === 'installer' ? 'No jobs are marked ready for pickup right now' : 'No order for ' + S.company + ' is marked ready right now' }));
+    list.forEach(function (j) {
+      var total = 0;
+      j.lines.forEach(function (l) { total += l.remaining; });
+      var btn = el('button', { type: 'button', class: 'job' + (S.job === j.token ? ' is-on' : ''), 'data-act': 'job', 'data-val': j.token });
+      var top = el('span', { class: 'job-top' });
+      top.appendChild(el('span', { class: 'job-name', text: S.type === 'installer' ? j.label : (j.installDate ? 'Order for ' + j.installDate : 'Order ready') }));
+      top.appendChild(el('span', { class: 'job-meta mono', text: total + ' tracks' }));
+      btn.appendChild(top);
+      btn.appendChild(el('span', { class: 'job-lines', text: j.lines.map(function (l) { return l.colour + (l.spacing === 9 ? ' (old Day 1 size)' : ''); }).join(', ') + (j.rack ? ' · ' + j.rack : '') + (S.type === 'installer' && j.installDate ? ' · install ' + j.installDate : '') }));
+      jobs.appendChild(btn);
+    });
+    jobs.appendChild(el('button', { type: 'button', class: 'job other-job' + (S.job === 'walk' ? ' is-on' : ''), 'data-act': 'walk', text: S.type === 'installer' ? 'My job isn’t listed' : 'My order isn’t listed' }));
+    b.appendChild(jobs);
+    p.appendChild(b);
+    return p;
+  }
+
+  function countStep() {
+    var p = el('section', { class: 'panel reveal', id: 'step-count' });
+    var b = el('div', { class: 'block' });
+    if (S.job === 'walk') {
+      b.appendChild(stepHead('What did you take?', 'Jack will check it'));
+      b.appendChild(el('label', { class: 'field', style: 'margin-top:0' }, el('span', { class: 'field-label', text: S.type === 'installer' ? 'Client or job name' : 'What the order is for' }),
+        el('input', { id: 'walk-label', class: 'control', type: 'text', maxlength: '80', value: S.walkLabel, autocapitalize: 'words' })));
+      S.walkLines.forEach(function (w, i) {
+        var row = el('div', { class: 'walk-line' });
+        var sel = el('select', { class: 'control', 'data-walk-colour': String(i), 'aria-label': 'Colour' });
+        sel.appendChild(el('option', { value: '', text: 'Colour' }));
+        (B.walkColours || []).forEach(function (c) {
+          var o = el('option', { value: c.token, text: c.colour });
+          if (w.colour === c.token) o.selected = true;
+          sel.appendChild(o);
+        });
+        row.appendChild(sel);
+        row.appendChild(stepper('walk-step', String(i), el('input', { class: 'control step-input mono', type: 'text', inputmode: 'numeric', maxlength: '3', value: w.qty, placeholder: '0', 'data-walk-qty': String(i), 'aria-label': 'Tracks' })));
+        b.appendChild(row);
+      });
+      b.appendChild(el('button', { type: 'button', class: 'add-line', 'data-act': 'walk-add', text: '+ Another colour' }));
+    } else {
+      var j = jobByToken(S.job);
+      b.appendChild(stepHead('Count the tracks', 'Change it if you took fewer'));
+      j.lines.forEach(function (l) {
+        var row = el('div', { class: 'count-row' });
+        var copy = el('div', { class: 'count-copy' });
+        copy.appendChild(el('span', { class: 'count-name', text: l.colour + ' track' + (l.spacing === 9 ? ' (old Day 1 size)' : '') }));
+        copy.appendChild(el('span', { class: 'count-meta', 'data-meta': l.token }));
+        row.appendChild(copy);
+        row.appendChild(stepper('step', l.token, el('input', { class: 'control step-input mono', type: 'text', inputmode: 'numeric', maxlength: '3', value: S.qty[l.token] || '', 'data-qty': l.token, 'aria-label': l.colour + ' tracks taken' })));
+        b.appendChild(row);
+      });
+    }
+    p.appendChild(b);
+    return p;
+  }
+
+  function paintCountMeta() {
+    var j = jobByToken(S.job);
+    if (!j) return;
+    j.lines.forEach(function (l) {
+      var node = document.querySelector('[data-meta="' + l.token + '"]');
+      if (!node) return;
+      var q = parseInt(S.qty[l.token] || '0', 10) || 0;
+      var txt = l.remaining + ' ready' + (l.rack ? ' · ' + l.rack : '');
+      var off = false;
+      if (q < l.remaining) { txt = 'Taking ' + q + ' of ' + l.remaining + ' · the rest stays set aside'; off = q === 0; }
+      if (q > l.remaining) { txt = 'More than the ' + l.remaining + ' ready · Jack will check'; off = true; }
+      node.textContent = txt;
+      node.classList.toggle('is-off', off);
+    });
+  }
+
+  function stepper(act, val, input) {
+    var w = el('div', { class: 'stepper' });
+    w.appendChild(el('button', { type: 'button', class: 'step', 'data-act': act, 'data-val': val, 'data-delta': '-1', 'aria-label': 'One fewer' }, icon(['M5 12h14'])));
+    w.appendChild(input);
+    w.appendChild(el('button', { type: 'button', class: 'step', 'data-act': act, 'data-val': val, 'data-delta': '1', 'aria-label': 'One more' }, icon(['M12 5v14', 'M5 12h14'])));
+    return w;
+  }
+
+  function proofStep() {
+    var p = el('section', { class: 'panel reveal', id: 'step-proof' });
+    if (S.type === 'buyer') {
+      var b = el('div', { class: 'block' });
+      b.appendChild(stepHead('Sign for it', 'Your receipt is emailed'));
+      b.appendChild(el('label', { class: 'field', style: 'margin-top:0' }, el('span', { class: 'field-label', text: 'Your name' }),
+        el('input', { id: 'buyer-name', class: 'control', type: 'text', maxlength: '60', value: S.person, autocomplete: 'name', autocapitalize: 'words' })));
+      b.appendChild(el('label', { class: 'field' }, el('span', { class: 'field-label', text: 'Email for your receipt' }),
+        el('input', { id: 'buyer-email', class: 'control', type: 'email', maxlength: '200', value: S.email, autocomplete: 'email', inputmode: 'email' })));
+      var sw = el('div', { class: 'field' });
+      sw.appendChild(el('span', { class: 'field-label', text: 'Signature' }));
+      var wrap = el('div', { class: 'sig-wrap', id: 'sig-wrap' });
+      wrap.appendChild(el('canvas', { class: 'sig-canvas', id: 'sig' }));
+      wrap.appendChild(el('span', { class: 'sig-line' }));
+      wrap.appendChild(el('span', { class: 'sig-hint', text: 'Sign with your finger' }));
+      wrap.appendChild(el('button', { type: 'button', class: 'sig-clear', 'data-act': 'sig-clear', text: 'Clear' }));
+      sw.appendChild(wrap);
+      b.appendChild(sw);
+      p.appendChild(b);
+      var b2 = el('div', { class: 'block' });
+      b2.appendChild(stepHead('Photo', 'Optional'));
+      b2.appendChild(photoBox());
+      p.appendChild(b2);
+    } else {
+      var b3 = el('div', { class: 'block' });
+      b3.appendChild(stepHead('Photo of the bundle', 'Required'));
+      b3.appendChild(photoBox());
+      p.appendChild(b3);
+    }
+    var b4 = el('div', { class: 'block' });
+    b4.appendChild(el('label', { class: 'field', style: 'margin-top:0' }, el('span', { class: 'field-label', text: 'Note (optional)' }),
+      el('textarea', { id: 'note', class: 'control', maxlength: '300', rows: '2', placeholder: 'Anything Jack should know' })));
+    p.appendChild(b4);
+    setTimeout(function () { var n = document.getElementById('note'); if (n) n.value = S.note; }, 0);
+    return p;
+  }
+
+  function photoBox() {
+    var box = el('label', { class: 'photo-box' + (S.photo ? ' has-photo' : ''), id: 'photo-box' });
+    if (S.photo) {
+      box.appendChild(el('img', { src: S.photo, alt: 'Bundle photo' }));
+      box.appendChild(el('span', { class: 'muted small', text: 'Tap to retake' }));
+    } else {
+      box.appendChild(cameraIcon());
+      box.appendChild(el('span', { text: 'Take a photo' }));
+    }
+    box.appendChild(el('input', { id: 'photo-input', type: 'file', accept: 'image/*', capture: 'environment', 'aria-label': 'Take a photo' }));
+    return box;
+  }
+
+  function bar() {
+    var w = el('div', { class: 'bar' });
+    var i = el('div', { class: 'bar-inner' });
+    i.appendChild(el('div', { class: 'alert', id: 'alert', role: 'alert' }));
+    i.appendChild(el('button', { type: 'button', class: 'primary', id: 'submit', 'data-act': 'submit', text: S.submitting ? 'Saving…' : 'Record pickup' }));
+    w.appendChild(i);
+    return w;
+  }
+
+  function doneView() {
+    var d = S.done;
+    var p = el('section', { class: 'panel reveal' });
+    var b = el('div', { class: 'done' });
+    b.appendChild(el('span', { class: 'done-mark' }, icon(['M5 12.5l4.2 4.5L19 7'])));
+    var total = 0;
+    d.lines.forEach(function (l) { total += l.qty; });
+    b.appendChild(el('h2', { class: 'done-title', text: 'Recorded: ' + total + ' tracks for ' + d.label + ', ' + d.when }));
+    var ul = el('ul', { class: 'done-list mono' });
+    d.lines.forEach(function (l) { ul.appendChild(el('li', {}, el('span', { text: l.colour }), el('span', { text: String(l.qty) }))); });
+    b.appendChild(ul);
+    if (d.partial) b.appendChild(el('p', { class: 'muted', text: 'The rest stays set aside for this job.' }));
+    if (d.receiptTo) b.appendChild(el('p', { class: 'muted', text: 'A receipt is on its way to ' + d.receiptTo + '.' }));
+    b.appendChild(el('button', { type: 'button', class: 'primary', style: 'margin-top:16px', 'data-act': 'again', text: 'Record another pickup' }));
+    p.appendChild(b);
+    return p;
+  }
+
+  // ---------- photo + signature ----------
+  function shrinkPhoto(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        S.photo = c.toDataURL('image/jpeg', 0.8);
+        render();
+        clearAlert();
+      };
+      img.onerror = function () { showError('That photo could not be read. Try again.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setupSig() {
+    var c = document.getElementById('sig');
+    if (!c) return;
+    var ratio = Math.max(1, window.devicePixelRatio || 1);
+    var r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * ratio);
+    c.height = Math.round(r.height * ratio);
+    var ctx = c.getContext('2d');
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#1d1b18';
+    sig = { canvas: c, ctx: ctx, drawing: false, dirty: false, last: null };
+    if (S.sigData) {
+      var keep = new Image();
+      keep.onload = function () { ctx.drawImage(keep, 0, 0, r.width, r.height); sig.dirty = true; };
+      keep.src = S.sigData;
+    }
+    function pt(e) { var b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
+    c.addEventListener('pointerdown', function (e) {
+      c.setPointerCapture(e.pointerId);
+      sig.drawing = true;
+      sig.last = pt(e);
+      ctx.beginPath();
+      ctx.arc(sig.last.x, sig.last.y, 1.1, 0, Math.PI * 2);
+      ctx.fillStyle = '#1d1b18';
+      ctx.fill();
+      sig.dirty = true;
+      document.getElementById('sig-wrap').classList.remove('is-invalid');
+      clearAlert();
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (!sig.drawing) return;
+      var p = pt(e);
+      ctx.beginPath();
+      ctx.moveTo(sig.last.x, sig.last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      sig.last = p;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { c.addEventListener(n, function () { sig.drawing = false; }); });
+  }
+
+  function clearSig() {
+    if (!sig.ctx) return;
+    sig.ctx.clearRect(0, 0, sig.canvas.width, sig.canvas.height);
+    sig.dirty = false;
+    S.sigData = '';
+  }
+
+  function sigPng() {
+    // White background so it reads in any email client.
+    var c = document.createElement('canvas');
+    c.width = sig.canvas.width;
+    c.height = sig.canvas.height;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(sig.canvas, 0, 0);
+    return c.toDataURL('image/png');
+  }
+
+  // ---------- submit ----------
+  function submit() {
+    if (S.submitting) return;
+    var payload = { type: S.type, person: S.person.trim(), company: S.company, note: S.note, photo: S.photo };
+    if (S.job === 'walk') {
+      payload.walkIn = true;
+      payload.walkLabel = S.walkLabel;
+      payload.walkLines = S.walkLines.filter(function (w) { return w.colour && w.qty; });
+      if (!S.walkLabel.trim()) return showError(S.type === 'installer' ? 'Type the client or job name.' : 'Type what the order is for.', 'walk-label');
+      if (!payload.walkLines.length) return showError('Pick a colour and how many tracks.');
+    } else {
+      payload.job = S.job;
+      payload.qty = S.qty;
+      var any = Object.keys(S.qty).some(function (k) { return parseInt(S.qty[k], 10) > 0; });
+      if (!any) return showError('Enter how many tracks you took.');
+    }
+    if (S.type === 'installer' && !S.photo) return showError('Take a photo of the bundle before submitting.', 'photo-box');
+    if (S.type === 'buyer') {
+      if (!payload.person) return showError('Type your name.', 'buyer-name');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim())) return showError('Enter a valid email for your receipt.', 'buyer-email');
+      if (!sig.dirty) return showError('Sign in the box before submitting.', 'sig-wrap');
+      payload.email = S.email.trim();
+      payload.signature = sigPng();
+    }
+    S.submitting = true;
+    var btn = document.getElementById('submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    run(payload, function (res) {
+      S.submitting = false;
+      remember();
+      S.done = res;
+      render();
+      window.scrollTo(0, 0);
+    }, function (err) {
+      S.submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Record pickup'; }
+      showError((err && err.message) || 'That didn’t save. Try again.');
+    });
+  }
+
+  function run(payload, ok, fail) {
+    if (API) {
+      // text/plain keeps this a simple request (no CORS preflight).
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok) ok(d.result); else fail({ message: (d && d.error) || 'That didn’t save. Try again.' }); })
+        .catch(function () { fail({ message: 'No answer from the server. Check your signal, then tell Jack before trying again so it isn’t counted twice.' }); });
+      return;
+    }
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submitPickup(payload);
+      return;
+    }
+    // Preview: fake a saved pickup.
+    setTimeout(function () {
+      var lines = [];
+      if (payload.walkIn) payload.walkLines.forEach(function (w) {
+        var c = (B.walkColours || []).filter(function (x) { return x.token === w.colour; })[0];
+        lines.push({ qty: Number(w.qty), colour: c ? c.colour : '' });
+      });
+      else jobByToken(payload.job).lines.forEach(function (l) { var q = Number(payload.qty[l.token] || 0); if (q) lines.push({ qty: q, colour: l.colour }); });
+      var j = jobByToken(payload.job);
+      var partial = !!j && j.lines.some(function (l) { return Number(payload.qty[l.token] || 0) < l.remaining; });
+      var now = new Date();
+      ok({ when: now.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' }), lines: lines, label: payload.type === 'buyer' ? payload.company : (payload.walkIn ? payload.walkLabel : j.label), person: payload.person, partial: partial, receiptTo: payload.type === 'buyer' ? payload.email : '' });
+    }, 400);
+  }
+
+  function showError(msg, id) {
+    var a = document.getElementById('alert');
+    if (a) a.textContent = msg;
+    if (id) {
+      var n = document.getElementById(id);
+      if (n) { n.classList.add('is-invalid'); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  }
+  function clearAlert() { var a = document.getElementById('alert'); if (a) a.textContent = ''; }
+  function scrollTo(id) { setTimeout(function () { var n = document.getElementById(id); if (n) n.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); }
+  function focus(id) { setTimeout(function () { var n = document.getElementById(id); if (n) n.focus(); }, 40); }
+
+  // ---------- tiny DOM helpers ----------
+  function icon(paths) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'icon');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.5');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    paths.forEach(function (d) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.appendChild(p); });
+    return s;
+  }
+  function truckIcon() { return icon(['M3 6h11v10H3z', 'M14 9h4l3 3v4h-7', 'M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z']); }
+  function boxIcon() { return icon(['M3 7l9-4 9 4-9 4-9-4z', 'M3 7v10l9 4 9-4V7', 'M12 11v10']); }
+  function cameraIcon() { return icon(['M4 8h3l2-3h6l2 3h3v11H4z', 'M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']); }
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'value' && (tag === 'input' || tag === 'textarea')) n.value = v;
+      else n.setAttribute(k, v === true ? '' : String(v));
+    });
+    kids.forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  boot();
+})();
+</script>
+
+</body>
+</html>
