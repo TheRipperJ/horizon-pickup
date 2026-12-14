@@ -254,7 +254,7 @@
       .then(function (r) { return r.text(); })
       .then(function (text) {
         var d = JSON.parse(text);
-        if (forWho !== S.person) return;
+        if (MODE !== 'check' && forWho !== S.person) return;
         if (d && d.ok) {
           setCache(key, JSON.stringify(d.result));
           if (JSON.stringify(d.result) === cached) return;
