@@ -196,7 +196,16 @@
   var API = window.PICKUP_API;
   var MODE = window.RETURN_MODE || 'return'; // 'return' | 'check'
   var B = {};
-  var S = { person: '', other: false, list: null, qty: {}, accept: {}, reject: {}, reason: {}, otherText: '', note: '', photo: '', busy: false, done: null, loadErr: '' };
+  var S = { person: '', other: false, list: null, qty: {}, accept: {}, reject: {}, reason: {}, otherText: '', note: '', photo: '', busy: false, done: null, loadErr: '', submitId: newId() };
+
+  // One id per save; a retry after lost signal reuses it so the server saves it once.
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function getCache(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function setCache(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function touched() {
+    return !!(S.photo || Object.keys(S.qty).some(function (k) { return S.qty[k]; }) ||
+      Object.keys(S.accept).some(function (k) { return S.accept[k]; }) || Object.keys(S.reject).some(function (k) { return S.reject[k]; }));
+  }
 
   function boot() {
     var app = document.getElementById('app');
@@ -207,28 +216,52 @@
       var me = JSON.parse(localStorage.getItem('horizon-' + MODE + '-me') || 'null');
       if (me && me.person) S.person = me.person;
     } catch (e) {}
-    shell('Loading…');
+    var cached = getCache('horizon-pickup-list');
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      if (names().indexOf(S.person) === -1) S.person = '';
+      if (MODE === 'check' || S.person) loadList(); else render();
+    }
+    if (cached) { try { B = JSON.parse(cached); start(); } catch (e) { cached = null; } }
+    if (!cached) shell('Loading…');
     fetch(API + '?api=list', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var d = JSON.parse(text);
+        if (!d.error) setCache('horizon-pickup-list', text);
+        var oldNames = JSON.stringify(names());
         B = d || {};
-        if (names().indexOf(S.person) === -1) S.person = '';
-        if (MODE === 'check' || S.person) loadList(); else render();
+        if (!started) start();
+        else if (JSON.stringify(names()) !== oldNames && !S.list) render();
       })
-      .catch(function () { B = { error: 'Couldn’t load. Check your signal and reload the page.' }; render(); });
+      .catch(function () { if (!started) { B = { error: 'Couldn’t load. Check your signal and reload the page.' }; render(); } });
   }
 
   function names() { return (MODE === 'check' ? B.inspectors : B.installers) || []; }
 
   function loadList() {
+    var key = MODE === 'check' ? 'horizon-checks' : 'horizon-ret|' + S.person.toLowerCase();
+    var cached = getCache(key);
+    var forWho = S.person;
     S.list = null;
     S.loadErr = '';
+    if (cached) { try { S.list = JSON.parse(cached); } catch (e) { cached = null; } }
     render();
     var url = API + (MODE === 'check' ? '?api=checks' : '?api=returnables&person=' + encodeURIComponent(S.person));
     fetch(url, { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.ok) S.list = d.result; else S.loadErr = (d && d.error) || 'Couldn’t load the list.'; render(); })
-      .catch(function () { S.loadErr = 'Couldn’t load the list. Check your signal and reload.'; render(); });
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var d = JSON.parse(text);
+        if (forWho !== S.person) return;
+        if (d && d.ok) {
+          setCache(key, JSON.stringify(d.result));
+          if (JSON.stringify(d.result) === cached) return;
+          if (!S.list || !touched()) { S.list = d.result; render(); }
+        } else if (!S.list) { S.loadErr = (d && d.error) || 'Couldn’t load the list.'; render(); }
+      })
+      .catch(function () { if (!S.list) { S.loadErr = 'Couldn’t load the list. Check your signal and reload.'; render(); } });
   }
 
   // ---------- events ----------
@@ -277,7 +310,7 @@
     if (t.hasAttribute('data-num')) render();
   }
 
-  function resetEntry() { S.qty = {}; S.accept = {}; S.reject = {}; S.reason = {}; S.otherText = ''; S.note = ''; S.photo = ''; }
+  function resetEntry() { S.qty = {}; S.accept = {}; S.reject = {}; S.reason = {}; S.otherText = ''; S.note = ''; S.photo = ''; S.submitId = newId(); }
 
   // ---------- render ----------
   function shell(msg) {
@@ -497,12 +530,12 @@
       if (!items.length) return showError('Enter how many are good or no good.');
       var missing = items.filter(function (x) { return x.reject && !x.reason; })[0];
       if (missing) return showError('Say why the scrapped tracks are no good.');
-      payload = { action: 'check', inspector: S.person, items: items };
+      payload = { action: 'check', inspector: S.person, items: items, submitId: S.submitId };
     } else {
       var its = (S.list || []).map(function (r) { return { token: r.token, qty: parseInt(S.qty[r.token] || '0', 10) || 0 }; }).filter(function (x) { return x.qty; });
       if (!its.length && !S.otherText.trim()) return showError('Enter how many tracks you brought back, or describe what you brought.');
       if (!S.photo) return showError('Take a photo of what you brought back.', 'photo-box');
-      payload = { action: 'return', person: S.person.trim(), items: its, other: S.otherText, note: S.note, photo: S.photo };
+      payload = { action: 'return', person: S.person.trim(), items: its, other: S.otherText, note: S.note, photo: S.photo, submitId: S.submitId };
     }
     S.busy = true;
     var btn = document.getElementById('submit');
@@ -516,7 +549,7 @@
           S.done = d.result; render(); window.scrollTo(0, 0);
         } else { render(); showError((d && d.error) || 'That didn’t save. Try again.'); }
       })
-      .catch(function () { S.busy = false; render(); showError('No answer from the server. Check your signal, then tell Jack before trying again so it isn’t counted twice.'); });
+      .catch(function () { S.busy = false; render(); showError('No answer. Check your signal and tap ' + (MODE === 'check' ? 'Save check' : 'Record return') + ' again. It won’t be counted twice.'); });
   }
 
   function showError(msg, id) {
