@@ -505,12 +505,12 @@
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
         var c = document.createElement('canvas');
         c.width = Math.round(img.width * scale);
         c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        S.photo = c.toDataURL('image/jpeg', 0.8);
+        S.photo = c.toDataURL('image/jpeg', 0.72);
         render();
       };
       img.onerror = function () { showError('That photo could not be read. Try again.'); };
