@@ -204,9 +204,13 @@
       email: keep && keep.email || '',
       note: '',
       submitting: false,
-      done: null
+      done: null,
+      submitId: newId()
     };
   }
+
+  // One id per pickup; a retry after lost signal reuses it so the server saves it once.
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
   function boot() {
     fresh(remembered());
@@ -218,16 +222,32 @@
     else render();
   }
 
-  // Off-Google page: fetch the ready list from the Apps Script backend.
+  // Off-Google page: show the last list right away, then swap in the fresh one.
+  var LIST_KEY = 'horizon-pickup-list';
   function loadList(done) {
-    var app = document.getElementById('app');
-    app.textContent = '';
-    app.appendChild(header());
-    app.appendChild(el('p', { class: 'banner', text: 'Loading jobs…' }));
+    var shown = false;
+    var cached = null;
+    try { cached = localStorage.getItem(LIST_KEY); } catch (e) {}
+    if (cached) {
+      try { B = JSON.parse(cached); shown = true; done(); } catch (e) { cached = null; }
+    }
+    if (!shown) {
+      var app = document.getElementById('app');
+      app.textContent = '';
+      app.appendChild(header());
+      app.appendChild(el('p', { class: 'banner', text: 'Loading jobs…' }));
+    }
     fetch(API + '?api=list', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { B = d || {}; done(); })
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var d = JSON.parse(text);
+        if (!d.error) { try { localStorage.setItem(LIST_KEY, text); } catch (e) {} }
+        if (text === cached) return;
+        // Don't pull the list out from under someone mid-pickup.
+        if (!shown || (!S.job && !S.done)) { B = d || {}; done(); }
+      })
       .catch(function () {
+        if (shown) return;
         B = { installers: B.installers || [], companies: B.companies || [], jobs: [], walkColours: B.walkColours || [], error: 'Couldn’t load the job list. Check your signal and reload the page.' };
         done();
       });
@@ -662,7 +682,7 @@
   // ---------- submit ----------
   function submit() {
     if (S.submitting) return;
-    var payload = { type: S.type, person: S.person.trim(), company: S.company, note: S.note, photo: S.photo };
+    var payload = { type: S.type, person: S.person.trim(), company: S.company, note: S.note, photo: S.photo, submitId: S.submitId };
     if (S.job === 'walk') {
       payload.walkIn = true;
       payload.walkLabel = S.walkLabel;
@@ -705,7 +725,7 @@
       fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d && d.ok) ok(d.result); else fail({ message: (d && d.error) || 'That didn’t save. Try again.' }); })
-        .catch(function () { fail({ message: 'No answer from the server. Check your signal, then tell Jack before trying again so it isn’t counted twice.' }); });
+        .catch(function () { fail({ message: 'No answer. Check your signal and tap Record pickup again. It won’t be counted twice.' }); });
       return;
     }
     if (window.google && google.script && google.script.run) {
