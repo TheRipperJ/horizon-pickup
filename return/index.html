@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2f0ec">
+  <meta name="color-scheme" content="light">
+  <title>Bringing tracks back · Horizon Exteriors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <style>
+  :root {
+    color-scheme: light;
+    --bg: #f2f0ec;
+    --sunk: #e9e6e0;
+    --surface: #ffffff;
+    --ink: #1d1b18;
+    --ink-2: #57534c;
+    --ink-3: #85807a;
+    --line: rgba(29, 27, 24, 0.09);
+    --line-2: rgba(29, 27, 24, 0.18);
+    --accent: #1f3a5c;
+    --accent-hover: #182f4b;
+    --accent-soft: rgba(31, 58, 92, 0.08);
+    --danger: #9b2c22;
+    --danger-soft: #f7e7e4;
+    --ok: #2f6b45;
+    --ok-soft: #e6f0e9;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --r-control: 10px;
+    --r-card: 14px;
+    --ease: ease;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); overflow-x: hidden; }
+  body.has-bar .page { padding-bottom: 120px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  p, h1, h2, h3 { margin: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 14px; }
+  .icon { width: 18px; height: 18px; flex: none; }
+
+  .top-inner { max-width: 560px; margin: 0 auto; padding: 24px 16px 16px; }
+  .brand { color: var(--ink-3); font-size: 14px; }
+  .title { margin-top: 4px; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+  .banner { max-width: 560px; margin: 0 auto 8px; padding: 0 16px; color: var(--ink-2); font-size: 14px; }
+  .banner.is-warn { color: var(--danger); }
+  .page { max-width: 560px; margin: 0 auto; padding: 0 12px 32px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); margin-bottom: 12px; }
+  .block { padding: 16px; }
+  .block + .block { border-top: 1px solid var(--line); }
+  .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .step-title { font-size: 16px; font-weight: 500; }
+  .step-note { color: var(--ink-3); font-size: 14px; }
+  .change { border: 0; background: none; color: var(--accent); font-weight: 500; padding: 8px 12px; margin: -8px -12px -8px 0; min-height: 40px; }
+
+  .big-choices { display: grid; gap: 12px; }
+  .big {
+    display: flex; align-items: center; gap: 16px; width: 100%; min-height: 88px; padding: 16px;
+    border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); text-align: left;
+  }
+  .big .icon { width: 28px; height: 28px; color: var(--accent); stroke-width: 1.5; }
+  .big-copy { display: grid; gap: 2px; }
+  .big-title { font-size: 18px; font-weight: 500; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--surface); color: var(--ink); font-size: 16px;
+  }
+  .chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .control {
+    width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--line-2); border-radius: var(--r-control);
+    background: var(--surface); font-size: 16px; transition: border-color 150ms var(--ease);
+  }
+  .control::placeholder { color: var(--ink-3); }
+  .control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .control.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  textarea.control { min-height: 72px; resize: vertical; }
+  .field { display: block; margin-top: 12px; }
+  .field-label { display: block; margin-bottom: 4px; color: var(--ink-2); font-size: 14px; }
+
+  .jobs { display: grid; gap: 8px; }
+  .job {
+    display: grid; gap: 4px; width: 100%; padding: 12px 16px; border: 1px solid var(--line-2);
+    border-radius: var(--r-control); background: var(--surface); text-align: left;
+  }
+  .job.is-on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .job-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .job-name { font-weight: 500; overflow-wrap: break-word; min-width: 0; }
+  .job-meta { color: var(--ink-3); font-size: 14px; flex: none; }
+  .job-lines { color: var(--ink-2); font-size: 14px; }
+  .job-none { padding: 12px 16px; border: 1px dashed var(--line-2); border-radius: var(--r-control); color: var(--ink-2); }
+  .other-job { border-style: dashed; color: var(--accent); font-weight: 500; }
+
+  .count-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .count-row:first-child { border-top: 0; padding-top: 0; }
+  .count-copy { min-width: 0; display: grid; gap: 2px; }
+  .count-name { font-weight: 500; overflow-wrap: break-word; }
+  .count-meta { color: var(--ink-3); font-size: 13px; }
+  .count-meta.is-off { color: var(--danger); }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .step {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink-2);
+  }
+  .step-input { width: 64px; min-height: 44px; padding: 8px 4px; text-align: center; font-size: 18px; }
+  .walk-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-top: 12px; }
+  .walk-line select { appearance: none; -webkit-appearance: none; }
+  .add-line { margin-top: 12px; border: 0; background: none; color: var(--accent); font-weight: 500; padding: 8px 0; }
+
+  .photo-box {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 160px; padding: 16px; border: 1px dashed var(--line-2); border-radius: var(--r-card);
+    background: var(--bg); color: var(--ink-2); text-align: center; overflow: hidden;
+  }
+  .photo-box .icon { width: 28px; height: 28px; color: var(--accent); }
+  .photo-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-box img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
+  .photo-box.has-photo { padding: 8px; border-style: solid; background: var(--surface); }
+  .photo-box.is-invalid { border-color: var(--danger); }
+
+  .sig-wrap { position: relative; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+  .sig-wrap.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  .sig-canvas { display: block; width: 100%; height: 180px; touch-action: none; cursor: crosshair; }
+  .sig-line { position: absolute; left: 16px; right: 16px; bottom: 40px; border-bottom: 1px solid var(--line-2); pointer-events: none; }
+  .sig-hint { position: absolute; left: 16px; bottom: 12px; color: var(--ink-3); font-size: 13px; pointer-events: none; }
+  .sig-clear { position: absolute; right: 8px; top: 8px; border: 0; background: var(--bg); border-radius: 8px; padding: 6px 10px; color: var(--ink-2); font-size: 14px; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface);
+    border-top: 1px solid var(--line-2); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .bar-inner { max-width: 528px; margin: 0 auto; }
+  .alert { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+  .alert:empty { display: none; }
+  .primary {
+    width: 100%; min-height: 52px; padding: 12px 20px; border: 0; border-radius: var(--r-control);
+    background: var(--accent); color: #fff; font-weight: 500; font-size: 17px;
+    transition: background-color 150ms var(--ease), transform 160ms var(--ease-out);
+  }
+  .primary:disabled { opacity: 0.6; cursor: progress; }
+
+  .done { padding: 24px 16px; text-align: left; }
+  .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); margin-bottom: 12px; }
+  .done-mark .icon { width: 26px; height: 26px; stroke-width: 2; }
+  .done-title { font-size: 22px; font-weight: 500; line-height: 1.3; }
+  .done-list { margin: 12px 0; padding: 0; list-style: none; }
+  .done-list li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+
+  .big, .chip, .job, .step, .change, .sig-clear, .add-line {
+    transition-property: background-color, border-color, color, box-shadow, transform;
+    transition-duration: 150ms, 150ms, 150ms, 150ms, 160ms;
+    transition-timing-function: var(--ease), var(--ease), var(--ease), var(--ease), var(--ease-out);
+  }
+  .big:active, .chip:active, .job:active, .step:active, .primary:active:not(:disabled) { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .big:hover, .job:hover { border-color: var(--ink-3); }
+    .chip:hover:not(.is-on) { border-color: var(--ink-3); }
+    .step:hover { background: var(--bg); }
+    .primary:hover:not(:disabled) { background: var(--accent-hover); }
+  }
+  .reveal { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); @starting-style { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-property: opacity, background-color, border-color, color !important; transform: none !important; }
+  }
+  .group-head { margin: 16px 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 500; }
+  .group-head:first-of-type { margin-top: 0; }
+  .check-item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .check-item:first-of-type { border-top: 0; padding-top: 0; }
+  .check-item .count-row { border-top: 0; padding: 8px 0 0; }
+  .check-item .count-copy { color: var(--ink-2); font-size: 15px; }
+  .reason { margin-top: 8px; }
+  .walk-line .chip { min-height: 48px; }
+</style>
+
+</head>
+<body>
+  <div id="app"></div>
+  <script>window.PICKUP_API = "https://script.google.com/macros/s/AKfycbw-7eY04Kb7miROsHmeKfUhgeJfFY-In1_1zT-iLz618iP4TdtWPfh2F6OrLXWYeo8W/exec"; window.RETURN_MODE = /check/.test(location.search) ? "check" : "return"; if (window.RETURN_MODE === "check") document.title = "Check returned tracks · Horizon Exteriors";</script>
+  <script>
+(function () {
+  var API = window.PICKUP_API;
+  var MODE = window.RETURN_MODE || 'return'; // 'return' | 'check'
+  var B = {};
+  var S = { person: '', other: false, list: null, qty: {}, accept: {}, reject: {}, reason: {}, otherText: '', note: '', photo: '', busy: false, done: null, loadErr: '' };
+
+  function boot() {
+    var app = document.getElementById('app');
+    app.addEventListener('click', onClick);
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onChange);
+    try {
+      var me = JSON.parse(localStorage.getItem('horizon-' + MODE + '-me') || 'null');
+      if (me && me.person) S.person = me.person;
+    } catch (e) {}
+    shell('Loading…');
+    fetch(API + '?api=list', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        B = d || {};
+        if (names().indexOf(S.person) === -1) S.person = '';
+        if (MODE === 'check' || S.person) loadList(); else render();
+      })
+      .catch(function () { B = { error: 'Couldn’t load. Check your signal and reload the page.' }; render(); });
+  }
+
+  function names() { return (MODE === 'check' ? B.inspectors : B.installers) || []; }
+
+  function loadList() {
+    S.list = null;
+    S.loadErr = '';
+    render();
+    var url = API + (MODE === 'check' ? '?api=checks' : '?api=returnables&person=' + encodeURIComponent(S.person));
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) S.list = d.result; else S.loadErr = (d && d.error) || 'Couldn’t load the list.'; render(); })
+      .catch(function () { S.loadErr = 'Couldn’t load the list. Check your signal and reload.'; render(); });
+  }
+
+  // ---------- events ----------
+  function onClick(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    e.preventDefault();
+    var act = b.getAttribute('data-act');
+    var val = b.getAttribute('data-val');
+    if (act === 'person') { S.person = val; S.other = false; resetEntry(); if (MODE === 'check') render(); else loadList(); }
+    else if (act === 'person-other') { S.other = true; S.person = ''; S.list = null; render(); focus('person-other'); }
+    else if (act === 'person-go') { if (S.person.trim()) { resetEntry(); loadList(); } }
+    else if (act === 'step') {
+      var map = S[b.getAttribute('data-map')];
+      var max = Number(b.getAttribute('data-max'));
+      var n = Math.max(0, Math.min(max, (parseInt(map[val] || '0', 10) || 0) + Number(b.getAttribute('data-delta'))));
+      map[val] = n ? String(n) : '';
+      render();
+    }
+    else if (act === 'submit') submit();
+    else if (act === 'again') { resetEntry(); S.done = null; window.scrollTo(0, 0); if (MODE === 'check' || S.person) loadList(); else render(); }
+  }
+
+  function onInput(e) {
+    var t = e.target;
+    t.classList.remove('is-invalid');
+    clearAlert();
+    if (t.id === 'person-other') S.person = t.value;
+    else if (t.id === 'other-text') S.otherText = t.value;
+    else if (t.id === 'note') S.note = t.value;
+    else if (t.hasAttribute('data-reason')) S.reason[t.getAttribute('data-reason')] = t.value;
+    else if (t.hasAttribute('data-num')) {
+      var map = S[t.getAttribute('data-map')];
+      var max = Number(t.getAttribute('data-max'));
+      var v = t.value.replace(/[^\d]/g, '');
+      if (v && Number(v) > max) v = String(max);
+      if (v !== t.value) t.value = v;
+      map[t.getAttribute('data-num')] = v;
+      paintReasons();
+    }
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (t.id === 'photo-input' && t.files && t.files[0]) shrinkPhoto(t.files[0]);
+    if (t.hasAttribute('data-num')) render();
+  }
+
+  function resetEntry() { S.qty = {}; S.accept = {}; S.reject = {}; S.reason = {}; S.otherText = ''; S.note = ''; S.photo = ''; }
+
+  // ---------- render ----------
+  function shell(msg) {
+    var app = document.getElementById('app');
+    app.textContent = '';
+    app.appendChild(header());
+    if (msg) app.appendChild(el('p', { class: 'banner', text: msg }));
+  }
+
+  function render() {
+    var keepNote = S.note, keepOther = S.otherText;
+    shell(B.error || '');
+    var app = document.getElementById('app');
+    if (B.testMode) app.appendChild(el('p', { class: 'banner', text: 'Test mode' }));
+    var page = el('main', { class: 'page' });
+    var ready = !!S.person && (MODE === 'check' || S.list);
+    document.body.classList.toggle('has-bar', !S.done && ready && !!(S.list && (S.list.length || MODE === 'return')));
+    if (S.done) { page.appendChild(doneView()); app.appendChild(page); return; }
+    page.appendChild(nameStep());
+    if (S.person && !S.other || (S.other && S.list)) {
+      if (S.loadErr) page.appendChild(panel(el('p', { class: 'job-none', text: S.loadErr })));
+      else if (!S.list) page.appendChild(panel(el('p', { class: 'muted', text: 'Loading…' })));
+      else page.appendChild(MODE === 'check' ? checkStep() : returnStep());
+      if (S.list && MODE === 'return') page.appendChild(proofStep());
+    }
+    app.appendChild(page);
+    if (document.body.classList.contains('has-bar')) app.appendChild(bar());
+    S.note = keepNote; S.otherText = keepOther;
+    setTimeout(function () {
+      var n = document.getElementById('note'); if (n) n.value = S.note;
+      var o = document.getElementById('other-text'); if (o) o.value = S.otherText;
+    }, 0);
+    paintReasons();
+  }
+
+  function header() {
+    var h = el('header', { class: 'top' });
+    var i = el('div', { class: 'top-inner' });
+    i.appendChild(el('p', { class: 'brand', text: 'Horizon Exteriors' }));
+    i.appendChild(el('h1', { class: 'title', text: MODE === 'check' ? 'Check returned tracks' : 'Bringing tracks back' }));
+    h.appendChild(i);
+    return h;
+  }
+
+  function panel(child, id) {
+    var p = el('section', { class: 'panel', id: id || null });
+    var b = el('div', { class: 'block' });
+    b.appendChild(child);
+    p.appendChild(b);
+    return p;
+  }
+
+  function stepHead(title, note) {
+    var h = el('div', { class: 'step-head' });
+    h.appendChild(el('h2', { class: 'step-title', text: title }));
+    if (note) h.appendChild(el('span', { class: 'step-note', text: note }));
+    return h;
+  }
+
+  function nameStep() {
+    var wrap = el('div');
+    wrap.appendChild(stepHead(MODE === 'check' ? 'Who is checking?' : 'Your name'));
+    var chips = el('div', { class: 'chips' });
+    names().forEach(function (n) {
+      chips.appendChild(el('button', { type: 'button', class: 'chip' + (S.person === n && !S.other ? ' is-on' : ''), 'data-act': 'person', 'data-val': n, text: n }));
+    });
+    if (MODE === 'return') chips.appendChild(el('button', { type: 'button', class: 'chip' + (S.other ? ' is-on' : ''), 'data-act': 'person-other', text: 'Someone else' }));
+    wrap.appendChild(chips);
+    if (S.other) {
+      var row = el('div', { class: 'walk-line' });
+      row.appendChild(el('input', { id: 'person-other', class: 'control', type: 'text', maxlength: '60', value: S.person, placeholder: 'Your name', autocapitalize: 'words', 'aria-label': 'Your name' }));
+      row.appendChild(el('button', { type: 'button', class: 'chip', 'data-act': 'person-go', text: 'Next' }));
+      wrap.appendChild(row);
+    }
+    return panel(wrap);
+  }
+
+  function returnStep() {
+    var wrap = el('div');
+    wrap.appendChild(stepHead('What did you bring back?'));
+    if (!S.list.length) wrap.appendChild(el('p', { class: 'job-none', text: 'No pickups for ' + S.person + ' in the last 60 days. Use “Something else” below.' }));
+    var lastLabel = null;
+    S.list.forEach(function (r) {
+      if (r.label + r.day !== lastLabel) {
+        wrap.appendChild(el('p', { class: 'group-head', text: r.label + (r.day ? ' · picked up ' + r.day : '') }));
+        lastLabel = r.label + r.day;
+      }
+      var row = el('div', { class: 'count-row' });
+      var copy = el('div', { class: 'count-copy' });
+      copy.appendChild(el('span', { class: 'count-name', text: r.colour + ' track' }));
+      copy.appendChild(el('span', { class: 'count-meta', text: 'Took ' + r.took + (r.left < r.took ? ' · ' + (r.took - r.left) + ' already back' : '') }));
+      row.appendChild(copy);
+      row.appendChild(stepper('qty', r.token, r.left, S.qty[r.token] || '', r.colour + ' tracks brought back'));
+      wrap.appendChild(row);
+    });
+    var other = el('label', { class: 'field' }, el('span', { class: 'field-label', text: 'Something else (boxes, screws, track not on this list)' }),
+      el('textarea', { id: 'other-text', class: 'control', maxlength: '300', rows: '2', placeholder: 'e.g. 2 control boxes, half a box of black screws' }));
+    wrap.appendChild(other);
+    return panel(wrap, 'step-count');
+  }
+
+  function checkStep() {
+    var wrap = el('div');
+    wrap.appendChild(stepHead('Waiting to be checked', S.list.length ? S.list.length + (S.list.length === 1 ? ' return' : ' returns') : ''));
+    if (!S.list.length) wrap.appendChild(el('p', { class: 'job-none', text: 'Nothing waiting. All returned tracks are checked.' }));
+    S.list.forEach(function (u) {
+      var box = el('div', { class: 'check-item' });
+      box.appendChild(el('p', { class: 'count-name', text: u.qty + ' ' + u.colour + (u.qty === 1 ? ' track' : ' tracks') }));
+      box.appendChild(el('p', { class: 'count-meta', text: 'From ' + u.person + (u.label ? ' · ' + u.label : '') + (u.day ? ' · ' + u.day : '') }));
+      var used = (parseInt(S.accept[u.token] || '0', 10) || 0) + (parseInt(S.reject[u.token] || '0', 10) || 0);
+      var r1 = el('div', { class: 'count-row' });
+      r1.appendChild(el('span', { class: 'count-copy', text: 'Good, back on the shelf' }));
+      r1.appendChild(stepper('accept', u.token, u.qty - (parseInt(S.reject[u.token] || '0', 10) || 0), S.accept[u.token] || '', 'Good tracks'));
+      box.appendChild(r1);
+      var r2 = el('div', { class: 'count-row' });
+      r2.appendChild(el('span', { class: 'count-copy', text: 'No good, scrap' }));
+      r2.appendChild(stepper('reject', u.token, u.qty - (parseInt(S.accept[u.token] || '0', 10) || 0), S.reject[u.token] || '', 'Scrapped tracks'));
+      box.appendChild(r2);
+      box.appendChild(el('input', { class: 'control reason', type: 'text', maxlength: '200', placeholder: 'Why no good? (bent, scratched…)', value: S.reason[u.token] || '', 'data-reason': u.token, 'aria-label': 'Why no good' }));
+      if (used && used < u.qty) box.appendChild(el('p', { class: 'count-meta', text: (u.qty - used) + ' left to check later' }));
+      wrap.appendChild(box);
+    });
+    return panel(wrap, 'step-count');
+  }
+
+  function paintReasons() {
+    document.querySelectorAll('[data-reason]').forEach(function (n) {
+      var k = n.getAttribute('data-reason');
+      n.hidden = !(parseInt(S.reject[k] || '0', 10) > 0);
+    });
+  }
+
+  function stepper(map, key, max, value, label) {
+    var w = el('div', { class: 'stepper' });
+    w.appendChild(el('button', { type: 'button', class: 'step', 'data-act': 'step', 'data-map': map, 'data-val': key, 'data-max': String(max), 'data-delta': '-1', 'aria-label': 'One fewer' }, icon(['M5 12h14'])));
+    w.appendChild(el('input', { class: 'control step-input mono', type: 'text', inputmode: 'numeric', maxlength: '3', placeholder: '0', value: value, 'data-num': key, 'data-map': map, 'data-max': String(max), 'aria-label': label }));
+    w.appendChild(el('button', { type: 'button', class: 'step', 'data-act': 'step', 'data-map': map, 'data-val': key, 'data-max': String(max), 'data-delta': '1', 'aria-label': 'One more' }, icon(['M12 5v14', 'M5 12h14'])));
+    return w;
+  }
+
+  function proofStep() {
+    var p = el('section', { class: 'panel', id: 'step-proof' });
+    var b = el('div', { class: 'block' });
+    b.appendChild(stepHead('Photo of what you brought back', 'Required'));
+    var box = el('label', { class: 'photo-box' + (S.photo ? ' has-photo' : ''), id: 'photo-box' });
+    if (S.photo) { box.appendChild(el('img', { src: S.photo, alt: 'Return photo' })); box.appendChild(el('span', { class: 'muted small', text: 'Tap to retake' })); }
+    else { box.appendChild(icon(['M4 8h3l2-3h6l2 3h3v11H4z', 'M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'])); box.appendChild(el('span', { text: 'Take a photo' })); }
+    box.appendChild(el('input', { id: 'photo-input', type: 'file', accept: 'image/*', capture: 'environment', 'aria-label': 'Take a photo' }));
+    b.appendChild(box);
+    p.appendChild(b);
+    var b2 = el('div', { class: 'block' });
+    b2.appendChild(el('label', { class: 'field', style: 'margin-top:0' }, el('span', { class: 'field-label', text: 'Note (optional)' }),
+      el('textarea', { id: 'note', class: 'control', maxlength: '300', rows: '2', placeholder: 'Anything Jack should know' })));
+    p.appendChild(b2);
+    return p;
+  }
+
+  function bar() {
+    var w = el('div', { class: 'bar' });
+    var i = el('div', { class: 'bar-inner' });
+    i.appendChild(el('div', { class: 'alert', id: 'alert', role: 'alert' }));
+    i.appendChild(el('button', { type: 'button', class: 'primary', id: 'submit', 'data-act': 'submit', disabled: S.busy, text: S.busy ? 'Saving…' : (MODE === 'check' ? 'Save check' : 'Record return') }));
+    w.appendChild(i);
+    return w;
+  }
+
+  function doneView() {
+    var d = S.done;
+    var b = el('div', { class: 'done' });
+    b.appendChild(el('span', { class: 'done-mark' }, icon(['M5 12.5l4.2 4.5L19 7'])));
+    if (MODE === 'check') {
+      b.appendChild(el('h2', { class: 'done-title', text: 'Checked: ' + d.good + ' good' + (d.bad ? ', ' + d.bad + ' scrapped' : '') + ', ' + d.when }));
+      b.appendChild(el('p', { class: 'muted', text: d.good ? 'The good ones count as stock again once the inventory updates, usually within a few minutes.' : 'Saved.' }));
+    } else {
+      var total = d.lines.reduce(function (s, l) { return s + l.qty; }, 0);
+      b.appendChild(el('h2', { class: 'done-title', text: 'Recorded: ' + (total ? total + ' track' + (total === 1 ? '' : 's') + ' back' : 'your return') + ' from ' + d.person + ', ' + d.when }));
+      if (d.lines.length) {
+        var ul = el('ul', { class: 'done-list mono' });
+        d.lines.forEach(function (l) { ul.appendChild(el('li', {}, el('span', { text: l.colour }), el('span', { text: String(l.qty) }))); });
+        b.appendChild(ul);
+      }
+      if (d.other) b.appendChild(el('p', { class: 'muted', text: 'Also noted: ' + d.other }));
+      b.appendChild(el('p', { class: 'muted', text: total ? 'Leave them on the returns spot. Drew will check them before they go back on the shelf.' : 'Jack has been told.' }));
+    }
+    b.appendChild(el('button', { type: 'button', class: 'primary', style: 'margin-top:16px', 'data-act': 'again', text: MODE === 'check' ? 'Check more' : 'Record another return' }));
+    return panel(b);
+  }
+
+  // ---------- photo ----------
+  function shrinkPhoto(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        S.photo = c.toDataURL('image/jpeg', 0.8);
+        render();
+      };
+      img.onerror = function () { showError('That photo could not be read. Try again.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- submit ----------
+  function submit() {
+    if (S.busy) return;
+    var payload;
+    if (MODE === 'check') {
+      var items = (S.list || []).map(function (u) {
+        return { token: u.token, accept: parseInt(S.accept[u.token] || '0', 10) || 0, reject: parseInt(S.reject[u.token] || '0', 10) || 0, reason: (S.reason[u.token] || '').trim() };
+      }).filter(function (x) { return x.accept || x.reject; });
+      if (!items.length) return showError('Enter how many are good or no good.');
+      var missing = items.filter(function (x) { return x.reject && !x.reason; })[0];
+      if (missing) return showError('Say why the scrapped tracks are no good.');
+      payload = { action: 'check', inspector: S.person, items: items };
+    } else {
+      var its = (S.list || []).map(function (r) { return { token: r.token, qty: parseInt(S.qty[r.token] || '0', 10) || 0 }; }).filter(function (x) { return x.qty; });
+      if (!its.length && !S.otherText.trim()) return showError('Enter how many tracks you brought back, or describe what you brought.');
+      if (!S.photo) return showError('Take a photo of what you brought back.', 'photo-box');
+      payload = { action: 'return', person: S.person.trim(), items: its, other: S.otherText, note: S.note, photo: S.photo };
+    }
+    S.busy = true;
+    var btn = document.getElementById('submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        S.busy = false;
+        if (d && d.ok) {
+          try { localStorage.setItem('horizon-' + MODE + '-me', JSON.stringify({ person: S.other ? '' : S.person })); } catch (e) {}
+          S.done = d.result; render(); window.scrollTo(0, 0);
+        } else { render(); showError((d && d.error) || 'That didn’t save. Try again.'); }
+      })
+      .catch(function () { S.busy = false; render(); showError('No answer from the server. Check your signal, then tell Jack before trying again so it isn’t counted twice.'); });
+  }
+
+  function showError(msg, id) {
+    var a = document.getElementById('alert');
+    if (a) a.textContent = msg;
+    if (id) { var n = document.getElementById(id); if (n) { n.classList.add('is-invalid'); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+  }
+  function clearAlert() { var a = document.getElementById('alert'); if (a) a.textContent = ''; }
+  function focus(id) { setTimeout(function () { var n = document.getElementById(id); if (n) n.focus(); }, 40); }
+
+  function icon(paths) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.5');
+    s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    paths.forEach(function (d) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.appendChild(p); });
+    return s;
+  }
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'value' && (tag === 'input' || tag === 'textarea')) n.value = v;
+      else n.setAttribute(k, v === true ? '' : String(v));
+    });
+    kids.forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  boot();
+})();
+
+  </script>
+</body>
+</html>
